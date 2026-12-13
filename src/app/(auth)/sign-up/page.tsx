@@ -39,7 +39,7 @@ export default function SignUpPage() {
         return;
       }
 
-      router.push("/dashboard");
+      router.push("/overview");
       router.refresh();
     } catch {
       setError("Unable to create your account. Please try again.");

@@ -38,7 +38,7 @@ export default function SignInPage() {
         return;
       }
 
-      router.push("/dashboard");
+      router.push("/overview");
       router.refresh();
     } catch {
       setError("Unable to sign in. Please try again.");

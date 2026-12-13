@@ -12,7 +12,7 @@ export default async function Home() {
     <div className="flex min-h-screen flex-col items-center justify-center gap-4 px-4">
       {session ? (
         <Button asChild size="lg">
-          <Link href="/dashboard">Go to Dashboard</Link>
+          <Link href="/overview">Go to Dashboard</Link>
         </Button>
       ) : (
         <div className="flex gap-4">
