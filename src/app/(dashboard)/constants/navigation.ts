@@ -1,5 +1,5 @@
 import type { DashboardNavItem } from "@/app/(dashboard)/types/dashboard";
-import { BookOpen, Film, Globe, LayoutDashboard, Map } from "lucide-react";
+import { BookOpen, CircleUser, Film, Globe, LayoutDashboard, Map } from "lucide-react";
 
 export const navItems: DashboardNavItem[] = [
   { href: "/overview", label: "Overview", icon: LayoutDashboard },
@@ -7,4 +7,5 @@ export const navItems: DashboardNavItem[] = [
   { href: "/exports", label: "Exports", icon: Film },
   { href: "/community", label: "Community", icon: Globe },
   { href: "/guide", label: "Guide", icon: BookOpen },
+  { href: "/account", label: "Account", icon: CircleUser },
 ];

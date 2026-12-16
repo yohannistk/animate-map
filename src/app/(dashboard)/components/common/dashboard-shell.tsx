@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { Menu, Plus, X } from "lucide-react";
 
 import { SignOutButton } from "@/app/(dashboard)/components/common/sign-out-button";
@@ -97,25 +97,32 @@ export function DashboardShell({
               const Icon = item.icon;
 
               return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setOpen(false)}
-                  aria-current={active ? "page" : undefined}
-                  className={`flex items-center gap-2 rounded-[12px] px-2 py-2 text-left text-[13px] leading-[18px] font-medium tracking-[0.1px] transition-colors duration-150 ease-out ${
-                    active
-                      ? "bg-sage/70 text-brand"
-                      : "text-ink-muted hover:bg-surface-low hover:text-ink"
-                  }`}
-                >
-                  <Icon className="size-5" aria-hidden="true" />
-                  <span className="flex-1">{item.label}</span>
-                  {item.badge ? (
-                    <span className="rounded-full bg-card-surface px-1 py-0.5 text-[12px] leading-4 font-medium tabular-nums text-ink-muted">
-                      {item.badge}
-                    </span>
+                <Fragment key={item.href}>
+                  {item.href === "/account" ? (
+                    <div
+                      className="mx-2 border-t border-line"
+                      aria-hidden="true"
+                    />
                   ) : null}
-                </Link>
+                  <Link
+                    href={item.href}
+                    onClick={() => setOpen(false)}
+                    aria-current={active ? "page" : undefined}
+                    className={`flex items-center gap-2 rounded-[12px] px-2 py-2 text-left text-[13px] leading-[18px] font-medium tracking-[0.1px] transition-colors duration-150 ease-out ${
+                      active
+                        ? "bg-sage/70 text-brand"
+                        : "text-ink-muted hover:bg-surface-low hover:text-ink"
+                    }`}
+                  >
+                    <Icon className="size-5" aria-hidden="true" />
+                    <span className="flex-1">{item.label}</span>
+                    {item.badge ? (
+                      <span className="rounded-full bg-card-surface px-1 py-0.5 text-[12px] leading-4 font-medium tabular-nums text-ink-muted">
+                        {item.badge}
+                      </span>
+                    ) : null}
+                  </Link>
+                </Fragment>
               );
             })}
           </nav>
