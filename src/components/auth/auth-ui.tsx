@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { CircleAlert } from "lucide-react";
 
 export const authLabelClass =
   "font-body text-[13px] leading-[18px] font-medium tracking-[0.1px] text-ink";
@@ -42,23 +41,6 @@ export function AuthHeading({
         {description}
       </p>
     </section>
-  );
-}
-
-export function AuthError({ message }: { message: string }) {
-  return (
-    <div
-      role="alert"
-      className="flex items-start gap-2 rounded-[12px] border border-danger/30 bg-danger-soft/50 p-4"
-    >
-      <CircleAlert
-        className="mt-0.5 size-5 shrink-0 text-danger"
-        aria-hidden="true"
-      />
-      <p className="flex-1 font-body text-[13px] leading-[18px] text-ink">
-        {message}
-      </p>
-    </div>
   );
 }
 

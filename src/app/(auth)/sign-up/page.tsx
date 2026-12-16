@@ -3,10 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
+import { toast } from "sonner";
 
 import {
   AuthCard,
-  AuthError,
   AuthFooter,
   AuthHeading,
   authButtonClass,
@@ -17,13 +17,11 @@ import { authClient } from "@/lib/auth-client";
 
 export default function SignUpPage() {
   const router = useRouter();
-  const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError(null);
     setPending(true);
 
     try {
@@ -35,14 +33,14 @@ export default function SignUpPage() {
       });
 
       if (error) {
-        setError(error.message ?? "Unable to create your account.");
+        toast.error(error.message ?? "Unable to create your account.");
         return;
       }
 
       router.push("/overview");
       router.refresh();
     } catch {
-      setError("Unable to create your account. Please try again.");
+      toast.error("Unable to create your account. Please try again.");
     } finally {
       setPending(false);
     }
@@ -123,8 +121,6 @@ export default function SignUpPage() {
             At least 8 characters.
           </p>
         </div>
-
-        {error ? <AuthError message={error} /> : null}
 
         <button
           type="submit"
