@@ -1399,6 +1399,87 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@hookform/resolvers@npm:^7.0.21":
+  version: 7.0.21
+  resolution: "@hookform/resolvers@npm:7.0.21"
+  dependencies:
+    "@standard-schema/utils": "npm:^0.3.0"
+  peerDependencies:
+    "@standard-schema/spec": ^1.0.0
+    "@vinejs/vine": ^2.0.0 || ^3.0.0 || ^4.0.0
+    ajv: ^8.12.0
+    ajv-errors: ^3.0.0
+    ajv-formats: ^2.1.1 || ^3.0.0
+    arktype: ^2.0.0 || ^3.0.0
+    ata-validator: ^1.23.0
+    class-transformer: ">=0.4.0"
+    class-validator: ">=0.12.0"
+    computed-types: ^1.0.0
+    effect: ^4.0.0
+    fluentvalidation-ts: ^3.0.0 || ^4.0.0 || ^5.0.0
+    fp-ts: ^2.7.0
+    io-ts: ^2.0.0
+    joi: ^17.0.0 || ^18.0.0
+    nope-validator: ">=0.12.0"
+    react-hook-form: ^7.55.0
+    superstruct: ">=0.12.0"
+    typanion: ^3.3.2
+    typebox: ^1.0.0
+    valibot: ">=0.31.0 || ^1.0.0-beta.4 || ^1.0.0-rc"
+    vest: ">=6.0.0"
+    yup: ^1.0.0
+    zod: ^3.25.0 || ^4.0.0
+  peerDependenciesMeta:
+    "@standard-schema/spec":
+      optional: true
+    "@vinejs/vine":
+      optional: true
+    ajv:
+      optional: true
+    ajv-errors:
+      optional: true
+    ajv-formats:
+      optional: true
+    arktype:
+      optional: true
+    ata-validator:
+      optional: true
+    class-transformer:
+      optional: true
+    class-validator:
+      optional: true
+    computed-types:
+      optional: true
+    effect:
+      optional: true
+    fluentvalidation-ts:
+      optional: true
+    fp-ts:
+      optional: true
+    io-ts:
+      optional: true
+    joi:
+      optional: true
+    nope-validator:
+      optional: true
+    superstruct:
+      optional: true
+    typanion:
+      optional: true
+    typebox:
+      optional: true
+    valibot:
+      optional: true
+    vest:
+      optional: true
+    yup:
+      optional: true
+    zod:
+      optional: true
+  checksum: 10c0/f1ae1a2e66ad1563f82970a22bd2dfe88cdbc7bc7db82e7e0465d844323f4b52bfb50e37cb4155be0f027173e87a3acb1b63b588c1c26e2027381d4ec163f10d
+  languageName: node
+  linkType: hard
+
 "@humanfs/core@npm:^0.19.2":
   version: 0.19.2
   resolution: "@humanfs/core@npm:0.19.2"
@@ -3399,6 +3480,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@standard-schema/utils@npm:^0.3.0":
+  version: 0.3.0
+  resolution: "@standard-schema/utils@npm:0.3.0"
+  checksum: 10c0/6eb74cd13e52d5fc74054df51e37d947ef53f3ab9e02c085665dcca3c38c60ece8d735cebbdf18fbb13c775fbcb9becb3f53109b0e092a63f0f7389ce0993fd0
+  languageName: node
+  linkType: hard
+
 "@swc/helpers@npm:0.5.24":
   version: 0.5.24
   resolution: "@swc/helpers@npm:0.5.24"
@@ -4018,6 +4106,7 @@ __metadata:
   resolution: "animate-map@workspace:."
   dependencies:
     "@better-auth/cli": "npm:1.4.21"
+    "@hookform/resolvers": "npm:^7.0.21"
     "@tailwindcss/turbopack": "npm:4.3.3"
     "@types/node": "npm:^20"
     "@types/react": "npm:^19"
@@ -4036,11 +4125,13 @@ __metadata:
     radix-ui: "npm:^1.8.4"
     react: "npm:19.3.1"
     react-dom: "npm:19.3.1"
+    react-hook-form: "npm:^7.93.0"
     shadcn: "npm:^4.24.1"
     sonner: "npm:^2.0.8"
     tailwindcss: "npm:4.3.3"
     tw-animate-css: "npm:^1.4.0"
     typescript: "npm:^5"
+    zod: "npm:^4.6.7"
   languageName: unknown
   linkType: soft
 
@@ -8446,6 +8537,19 @@ __metadata:
   languageName: node
   linkType: hard
 
+"react-hook-form@npm:^7.93.0":
+  version: 7.93.0
+  resolution: "react-hook-form@npm:7.93.0"
+  peerDependencies:
+    "@types/react": "*"
+    react: ^16.8.0 || ^17 || ^18 || ^19
+  peerDependenciesMeta:
+    "@types/react":
+      optional: true
+  checksum: 10c0/488309377a88221a75395db38ee5068118323f45cd174aa2fe1d3bc298df150c5de7f5b565e3a91ac4992b17efc4d7d2ef1d38d134f0c0f55ca80a1fbde6b070
+  languageName: node
+  linkType: hard
+
 "react-is@npm:^16.13.1":
   version: 16.13.1
   resolution: "react-is@npm:16.13.1"
@@ -9933,7 +10037,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"zod@npm:^3.25.0 || ^4.0.0, zod@npm:^4.2.0, zod@npm:^4.3.5, zod@npm:^4.6.6":
+"zod@npm:^3.25.0 || ^4.0.0, zod@npm:^4.2.0, zod@npm:^4.3.5, zod@npm:^4.6.6, zod@npm:^4.6.7":
   version: 4.6.7
   resolution: "zod@npm:4.6.7"
   checksum: 10c0/4ce2eb14034317b7254e347ca37b5ad591cf8333147030cf05b9b5d31692d45073f7f2747aa50cf8c6b29012194d2b22978cecc89969cf34a0d18e89d0ee7d7b

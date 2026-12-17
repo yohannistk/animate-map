@@ -2,7 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Eye, EyeOff } from "lucide-react";
+import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 import {
@@ -13,22 +15,32 @@ import {
   authInputClass,
   authLabelClass,
 } from "@/components/auth/auth-ui";
+import { FormError } from "@/components/ui/form-error";
 import { authClient } from "@/lib/auth-client";
+import {
+  signInSchema,
+  type SignInFormValues,
+} from "@/lib/validations/auth";
 
 export default function SignInPage() {
   const router = useRouter();
-  const [pending, setPending] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setPending(true);
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<SignInFormValues>({
+    resolver: zodResolver(signInSchema),
+    defaultValues: { email: "", password: "" },
+    mode: "onTouched",
+  });
 
+  const onSubmit = handleSubmit(async (values) => {
     try {
-      const formData = new FormData(event.currentTarget);
       const { error } = await authClient.signIn.email({
-        email: String(formData.get("email") ?? ""),
-        password: String(formData.get("password") ?? ""),
+        email: values.email,
+        password: values.password,
       });
 
       if (error) {
@@ -40,10 +52,8 @@ export default function SignInPage() {
       router.refresh();
     } catch {
       toast.error("Unable to sign in. Please try again.");
-    } finally {
-      setPending(false);
     }
-  }
+  });
 
   return (
     <AuthCard>
@@ -52,21 +62,23 @@ export default function SignInPage() {
         description="Pick up where you left off in Animate Map."
       />
 
-      <form onSubmit={onSubmit} className="flex flex-col gap-4">
+      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
           <label htmlFor="email" className={authLabelClass}>
             Email address
           </label>
           <input
             id="email"
-            name="email"
             type="email"
             inputMode="email"
             autoComplete="email"
             placeholder="claire@animatemap.com"
-            required
+            aria-invalid={errors.email ? true : undefined}
+            aria-describedby={errors.email ? "email-error" : undefined}
             className={authInputClass}
+            {...register("email")}
           />
+          <FormError id="email-error" message={errors.email?.message} />
         </div>
 
         <div className="flex flex-col gap-1">
@@ -78,12 +90,15 @@ export default function SignInPage() {
           <div className="relative flex items-center">
             <input
               id="password"
-              name="password"
               type={showPassword ? "text" : "password"}
               autoComplete="current-password"
               placeholder="Enter your password"
-              required
+              aria-invalid={errors.password ? true : undefined}
+              aria-describedby={
+                errors.password ? "password-error" : undefined
+              }
               className={`${authInputClass} pr-12`}
+              {...register("password")}
             />
             <button
               type="button"
@@ -98,14 +113,15 @@ export default function SignInPage() {
               )}
             </button>
           </div>
+          <FormError id="password-error" message={errors.password?.message} />
         </div>
 
         <button
           type="submit"
           className={`${authButtonClass} mt-1`}
-          disabled={pending}
+          disabled={isSubmitting}
         >
-          {pending ? "Signing in…" : "Sign in"}
+          {isSubmitting ? "Signing in…" : "Sign in"}
         </button>
       </form>
 

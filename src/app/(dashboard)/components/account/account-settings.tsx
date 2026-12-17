@@ -2,16 +2,27 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Eye, EyeOff, Trash2, TriangleAlert, X } from "lucide-react";
+import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
 import { authClient } from "@/lib/auth-client";
 import type { DashboardUser } from "@/app/(dashboard)/types/dashboard";
 import { getInitials } from "@/app/(dashboard)/utils/dashboard";
 import { authLabelClass } from "@/components/auth/auth-ui";
+import { FormError } from "@/components/ui/form-error";
+import {
+  deleteAccountSchema,
+  updateAccountDetailsSchema,
+  updatePasswordSchema,
+  type DeleteAccountFormValues,
+  type UpdateAccountDetailsFormValues,
+  type UpdatePasswordFormValues,
+} from "@/lib/validations/auth";
 
 const inputBaseClass =
-  "w-full min-h-12 rounded-[12px] border border-line bg-card-surface py-2 font-body text-[15px] leading-[22px] text-ink placeholder:text-ink-muted/60 transition-colors duration-150 ease-out focus:border-brand focus:ring-2 focus:ring-brand/20 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60";
+  "w-full min-h-12 rounded-[12px] border border-line bg-card-surface py-2 font-body text-[15px] leading-[22px] text-ink placeholder:text-ink-muted/60 transition-colors duration-150 ease-out focus:border-brand focus:ring-2 focus:ring-brand/20 focus:outline-none aria-invalid:border-danger aria-invalid:ring-danger/20 disabled:cursor-not-allowed disabled:opacity-60";
 
 const fieldInputClass = `${inputBaseClass} pl-4 pr-4`;
 
@@ -26,21 +37,24 @@ const secondaryButtonClass =
 
 function PasswordField({
   id,
-  name,
   label,
   placeholder,
   autoComplete,
   helper,
-}: {
+  error,
+  ...inputProps
+}: React.ComponentProps<"input"> & {
   id: string;
-  name: string;
   label: string;
   placeholder: string;
   autoComplete: string;
   helper?: string;
+  error?: string;
 }) {
   const [visible, setVisible] = useState(false);
-  const errorId = helper ? `${id}-helper` : undefined;
+  const helperId = helper ? `${id}-helper` : undefined;
+  const errorId = error ? `${id}-error` : undefined;
+  const describedBy = [helperId, errorId].filter(Boolean).join(" ") || undefined;
 
   return (
     <div className="flex w-full flex-col gap-1">
@@ -50,13 +64,13 @@ function PasswordField({
       <div className="relative flex items-center">
         <input
           id={id}
-          name={name}
           type={visible ? "text" : "password"}
-          required
           placeholder={placeholder}
           autoComplete={autoComplete}
-          aria-describedby={errorId}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy}
           className={`${inputBaseClass} pl-4 pr-12`}
+          {...inputProps}
         />
         <button
           type="button"
@@ -73,12 +87,13 @@ function PasswordField({
       </div>
       {helper ? (
         <span
-          id={errorId}
+          id={helperId}
           className="font-body text-[13px] leading-[18px] text-ink-muted"
         >
           {helper}
         </span>
       ) : null}
+      <FormError id={`${id}-error`} message={error} />
     </div>
   );
 }
@@ -87,14 +102,45 @@ export function AccountSettings({ user }: { user: DashboardUser }) {
   const router = useRouter();
 
   const [displayName, setDisplayName] = useState(user.name);
-  const [detailsPending, setDetailsPending] = useState(false);
-
-  const [passwordPending, setPasswordPending] = useState(false);
-
   const [deleteOpen, setDeleteOpen] = useState(false);
-  const [deleteConfirm, setDeleteConfirm] = useState("");
-  const [deletePending, setDeletePending] = useState(false);
   const deleteInputRef = useRef<HTMLInputElement>(null);
+
+  const detailsForm = useForm<UpdateAccountDetailsFormValues>({
+    resolver: zodResolver(updateAccountDetailsSchema),
+    defaultValues: { name: user.name },
+    mode: "onTouched",
+  });
+
+  const passwordForm = useForm<UpdatePasswordFormValues>({
+    resolver: zodResolver(updatePasswordSchema),
+    defaultValues: {
+      currentPassword: "",
+      newPassword: "",
+      confirmPassword: "",
+    },
+    mode: "onTouched",
+  });
+
+  const deleteForm = useForm<DeleteAccountFormValues>({
+    resolver: zodResolver(deleteAccountSchema),
+    defaultValues: { confirm: "" },
+    mode: "onTouched",
+  });
+
+  const detailsPending = detailsForm.formState.isSubmitting;
+  const passwordPending = passwordForm.formState.isSubmitting;
+  const deletePending = deleteForm.formState.isSubmitting;
+  const deleteConfirm = useWatch({
+    control: deleteForm.control,
+    name: "confirm",
+    defaultValue: "",
+  });
+  const deleteConfirmed = deleteConfirm.trim() === "DELETE";
+
+  const {
+    ref: confirmFieldRef,
+    ...confirmFieldProps
+  } = deleteForm.register("confirm");
 
   useEffect(() => {
     if (!deleteOpen) return;
@@ -119,57 +165,29 @@ export function AccountSettings({ user }: { user: DashboardUser }) {
     };
   }, [deleteOpen]);
 
-  async function onUpdateDetails(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    const name = String(formData.get("name") ?? "").trim();
-
-    if (!name) return;
-
-    setDetailsPending(true);
-
+  const onUpdateDetails = detailsForm.handleSubmit(async (values) => {
     try {
-      const { error } = await authClient.updateUser({ name });
+      const { error } = await authClient.updateUser({ name: values.name });
 
       if (error) {
         toast.error(error.message ?? "Unable to update account details.");
         return;
       }
 
-      setDisplayName(name);
+      setDisplayName(values.name);
+      detailsForm.reset({ name: values.name });
       toast.success("Your account details have been updated.");
       router.refresh();
     } catch {
       toast.error("Unable to update account details.");
-    } finally {
-      setDetailsPending(false);
     }
-  }
+  });
 
-  async function onUpdatePassword(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const formData = new FormData(form);
-    const currentPassword = String(formData.get("currentPassword") ?? "");
-    const newPassword = String(formData.get("newPassword") ?? "");
-    const confirmPassword = String(formData.get("confirmPassword") ?? "");
-
-    if (newPassword.length < 8) {
-      toast.error("New password must be at least 8 characters.");
-      return;
-    }
-
-    if (newPassword !== confirmPassword) {
-      toast.error("New password and confirmation do not match.");
-      return;
-    }
-
-    setPasswordPending(true);
-
+  const onUpdatePassword = passwordForm.handleSubmit(async (values) => {
     try {
       const { error } = await authClient.changePassword({
-        currentPassword,
-        newPassword,
+        currentPassword: values.currentPassword,
+        newPassword: values.newPassword,
       });
 
       if (error) {
@@ -177,17 +195,15 @@ export function AccountSettings({ user }: { user: DashboardUser }) {
         return;
       }
 
-      form.reset();
+      passwordForm.reset();
       toast.success("Your password has been updated.");
     } catch {
       toast.error("Unable to update password.");
-    } finally {
-      setPasswordPending(false);
     }
-  }
+  });
 
   function openDeleteModal() {
-    setDeleteConfirm("");
+    deleteForm.reset({ confirm: "" });
     setDeleteOpen(true);
   }
 
@@ -196,12 +212,7 @@ export function AccountSettings({ user }: { user: DashboardUser }) {
     setDeleteOpen(false);
   }
 
-  async function onDeleteAccount(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (deleteConfirm.trim() !== "DELETE") return;
-
-    setDeletePending(true);
-
+  const onDeleteAccount = deleteForm.handleSubmit(async () => {
     try {
       const { error } = await authClient.deleteUser();
 
@@ -215,12 +226,8 @@ export function AccountSettings({ user }: { user: DashboardUser }) {
       router.refresh();
     } catch {
       toast.error("Unable to delete account.");
-    } finally {
-      setDeletePending(false);
     }
-  }
-
-  const deleteConfirmed = deleteConfirm.trim() === "DELETE";
+  });
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
@@ -257,7 +264,11 @@ export function AccountSettings({ user }: { user: DashboardUser }) {
           </div>
         </div>
 
-        <form onSubmit={onUpdateDetails} className="flex flex-col gap-4">
+        <form
+          onSubmit={onUpdateDetails}
+          noValidate
+          className="flex flex-col gap-4"
+        >
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="flex w-full flex-col gap-1">
               <label htmlFor="account-name" className={authLabelClass}>
@@ -265,12 +276,22 @@ export function AccountSettings({ user }: { user: DashboardUser }) {
               </label>
               <input
                 id="account-name"
-                name="name"
                 type="text"
-                required
-                defaultValue={displayName}
                 autoComplete="name"
+                aria-invalid={
+                  detailsForm.formState.errors.name ? true : undefined
+                }
+                aria-describedby={
+                  detailsForm.formState.errors.name
+                    ? "account-name-error"
+                    : undefined
+                }
                 className={fieldInputClass}
+                {...detailsForm.register("name")}
+              />
+              <FormError
+                id="account-name-error"
+                message={detailsForm.formState.errors.name?.message}
               />
             </div>
 
@@ -321,32 +342,39 @@ export function AccountSettings({ user }: { user: DashboardUser }) {
           </p>
         </div>
 
-        <form onSubmit={onUpdatePassword} className="flex flex-col gap-4">
+        <form
+          onSubmit={onUpdatePassword}
+          noValidate
+          className="flex flex-col gap-4"
+        >
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <PasswordField
               id="current-password"
-              name="currentPassword"
               label="Current password"
               placeholder="Enter current password"
               autoComplete="current-password"
+              error={passwordForm.formState.errors.currentPassword?.message}
+              {...passwordForm.register("currentPassword")}
             />
           </div>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <PasswordField
               id="new-password"
-              name="newPassword"
               label="New password"
               placeholder="Create new password"
               autoComplete="new-password"
               helper="At least 8 characters."
+              error={passwordForm.formState.errors.newPassword?.message}
+              {...passwordForm.register("newPassword")}
             />
             <PasswordField
               id="confirm-password"
-              name="confirmPassword"
               label="Confirm new password"
               placeholder="Re-enter new password"
               autoComplete="new-password"
+              error={passwordForm.formState.errors.confirmPassword?.message}
+              {...passwordForm.register("confirmPassword")}
             />
           </div>
 
@@ -433,21 +461,38 @@ export function AccountSettings({ user }: { user: DashboardUser }) {
               </button>
             </div>
 
-            <form onSubmit={onDeleteAccount} className="flex flex-col gap-4">
+            <form
+              onSubmit={onDeleteAccount}
+              noValidate
+              className="flex flex-col gap-4"
+            >
               <div className="flex flex-col gap-1">
                 <label htmlFor="delete-confirm" className={authLabelClass}>
                   Type DELETE to confirm
                 </label>
                 <input
-                  ref={deleteInputRef}
+                  {...confirmFieldProps}
+                  ref={(element) => {
+                    confirmFieldRef(element);
+                    deleteInputRef.current = element;
+                  }}
                   id="delete-confirm"
                   type="text"
-                  required
-                  value={deleteConfirm}
-                  onChange={(event) => setDeleteConfirm(event.target.value)}
                   placeholder="DELETE"
                   autoComplete="off"
-                  className="w-full min-h-12 rounded-[12px] border border-line bg-card-surface py-2 pl-4 pr-4 font-mono text-[13px] leading-[18px] text-ink placeholder:text-ink-muted/60 transition-colors duration-150 ease-out focus:border-danger focus:ring-2 focus:ring-danger/20 focus:outline-none"
+                  aria-invalid={
+                    deleteForm.formState.errors.confirm ? true : undefined
+                  }
+                  aria-describedby={
+                    deleteForm.formState.errors.confirm
+                      ? "delete-confirm-error"
+                      : undefined
+                  }
+                  className="w-full min-h-12 rounded-[12px] border border-line bg-card-surface py-2 pl-4 pr-4 font-mono text-[13px] leading-[18px] text-ink placeholder:text-ink-muted/60 transition-colors duration-150 ease-out focus:border-danger focus:ring-2 focus:ring-danger/20 focus:outline-none aria-invalid:border-danger aria-invalid:ring-danger/20"
+                />
+                <FormError
+                  id="delete-confirm-error"
+                  message={deleteForm.formState.errors.confirm?.message}
                 />
               </div>
 
