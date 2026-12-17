@@ -42,7 +42,7 @@ export function DashboardShell({
   }, [open]);
 
   return (
-    <div className="flex min-h-screen bg-paper font-body text-ink antialiased">
+    <div className="flex h-dvh overflow-hidden bg-paper font-body text-ink antialiased">
       {open ? (
         <div
           className="fixed inset-0 z-30 bg-black/30 lg:hidden"
@@ -55,7 +55,7 @@ export function DashboardShell({
         aria-label="Workspace navigation"
         className={`${
           open ? "flex" : "hidden"
-        } fixed inset-y-0 left-0 z-40 w-64 flex-col justify-between border-r border-line bg-card-surface p-4 lg:static lg:flex lg:shrink-0`}
+        } fixed inset-y-0 left-0 z-40 w-64 flex-col justify-between overflow-y-auto overscroll-contain scrollbar-none border-r border-line bg-card-surface p-4 lg:static lg:flex lg:shrink-0`}
       >
         <div className="flex flex-col gap-6">
           <div className="flex items-center justify-between px-2 pt-1">
@@ -146,8 +146,8 @@ export function DashboardShell({
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-14 items-center gap-4 border-b border-line bg-paper/95 px-6 backdrop-blur lg:hidden">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <header className="flex h-14 shrink-0 items-center gap-4 border-b border-line bg-paper/95 px-6 backdrop-blur lg:hidden">
           <button
             type="button"
             onClick={() => setOpen(true)}
@@ -161,8 +161,10 @@ export function DashboardShell({
           </span>
         </header>
 
-        <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-6 py-6">
-          {children}
+        <main className="min-h-0 flex-1 overflow-y-auto overscroll-contain scrollbar-none">
+          <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-6 py-6">
+            {children}
+          </div>
         </main>
       </div>
     </div>
